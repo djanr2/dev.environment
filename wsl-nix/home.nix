@@ -106,6 +106,18 @@
   home.sessionPath = [ "$HOME/.npm-global/bin" "$HOME/.local/bin" ];
 
   # ---------------------------------------------------------------
+  # SSH: agente como servicio de usuario (systemd) para que sobreviva
+  # entre terminales. Las llaves NO viven en este repo: cada máquina
+  # genera las suyas en ~/.ssh.
+  # ---------------------------------------------------------------
+  services.ssh-agent.enable = true;
+
+  programs.ssh = {
+    enable = true;
+    addKeysToAgent = "yes";
+  };
+
+  # ---------------------------------------------------------------
   # Git
   # ---------------------------------------------------------------
   programs.git = {
