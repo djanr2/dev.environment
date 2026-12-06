@@ -1,0 +1,111 @@
+{
+  "gateway": {
+    "auth": {
+      "mode": "token"
+    },
+    "mode": "local"
+  },
+  "skills": {
+    "entries": {
+      "1password": { "enabled": false },
+      "blogwatcher": { "enabled": false },
+      "blucli": { "enabled": false },
+      "camsnap": { "enabled": false },
+      "coding-agent": { "enabled": false },
+      "eightctl": { "enabled": false },
+      "gemini": { "enabled": false },
+      "gh-issues": { "enabled": false },
+      "gifgrep": { "enabled": false },
+      "github": { "enabled": false },
+      "gog": { "enabled": false },
+      "goplaces": { "enabled": false },
+      "himalaya": { "enabled": false },
+      "mcporter": { "enabled": false },
+      "nano-pdf": { "enabled": false },
+      "obsidian": { "enabled": false },
+      "openai-whisper": { "enabled": false },
+      "openai-whisper-api": { "enabled": false },
+      "openhue": { "enabled": false },
+      "oracle": { "enabled": false },
+      "ordercli": { "enabled": false },
+      "sag": { "enabled": false },
+      "session-logs": { "enabled": false },
+      "sherpa-onnx-tts": { "enabled": false },
+      "songsee": { "enabled": false },
+      "sonoscli": { "enabled": false },
+      "spotify-player": { "enabled": false },
+      "summarize": { "enabled": false },
+      "trello": { "enabled": false },
+      "video-frames": { "enabled": false },
+      "xurl": { "enabled": false },
+      "wacli": { "enabled": false }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openclaw-qwen-local/qwen3-32b"
+      },
+      "models": {
+        "openclaw-qwen-local/qwen3-32b": {
+          "alias": "qwen-local"
+        }
+      }
+    }
+  },
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "openclaw-qwen-local": {
+        "baseUrl": "http://127.0.0.1:8000/v1",
+        "api": "openai-completions",
+        "apiKey": "local",
+        "models": [
+          {
+            "id": "qwen3-32b",
+            "name": "qwen3-32b (Custom Provider)",
+            "contextWindow": 40960,
+            "maxTokens": 4096,
+            "input": ["text"],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "reasoning": false,
+            "compat": {
+              "requiresStringContent": true
+            }
+          }
+        ]
+      }
+    }
+  },
+  "tools": {
+    "byProvider": {
+      "openclaw-qwen-local/qwen3-32b": {
+        "allow": [
+          "group:fs",
+          "group:runtime",
+          "group:web",
+          "group:memory",
+          "group:sessions",
+          "group:agents",
+          "group:media",
+          "group:messaging",
+          "session_status",
+          "ask_user"
+        ]
+      }
+    }
+  },
+  "plugins": {
+    "entries": {
+      "whatsapp": { "enabled": true }
+    }
+  },
+  "commands": {
+    "ownerAllowFrom": []
+  }
+}

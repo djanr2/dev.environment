@@ -89,7 +89,8 @@
     npm install -g --prefix "$HOME/.npm-global" \
       @anthropic-ai/claude-code \
       opencode-ai \
-      @openai/codex
+      @openai/codex \
+      openclaw
   '';
 
   # Google Antigravity CLI: instalador oficial (no está en nixpkgs todavía).
@@ -116,6 +117,41 @@
     enable = true;
     addKeysToAgent = "yes";
   };
+
+  # ---------------------------------------------------------------
+  # OpenClaw (WSL-native instance, isolated from the Windows install)
+  # ---------------------------------------------------------------
+  # - Runs against ~/.openclaw inside the WSL filesystem, own systemd
+  #   --user service, own gateway token — not connected to the Windows
+  #   Hub/companion app.
+  # - The gateway token itself is NOT declared here: it's a secret and
+  #   must not land in git. Generate one and put it in a gitignored
+  #   ~/.openclaw/.env as OPENCLAW_GATEWAY_TOKEN=... (openclaw reads
+  #   .env files under ~/.openclaw automatically).
+  home.file.".config/openclaw/openclaw.template.json".source = ./openclaw.template.json;
+  home.file.".local/bin/openclaw-sync-host-ip".source = ./openclaw-sync-host-ip.sh;
+  home.file.".local/bin/openclaw-sync-host-ip".executable = true;
+
+  # Persistent user services (the openclaw gateway's systemd --user unit)
+  # need linger enabled so they survive after the interactive session ends.
+  home.activation.enableLingerForOpenclaw = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ "$(/usr/bin/loginctl show-user "$USER" -p Linger --value 2>/dev/null)" != "yes" ]; then
+      /usr/bin/sudo /usr/bin/loginctl enable-linger "$USER" \
+        || echo "warning: could not enable linger (needs an interactive sudo password); run 'sudo loginctl enable-linger $USER' yourself before installing the openclaw gateway daemon" >&2
+    fi
+  '';
+
+  # First-apply bootstrap only: seed ~/.openclaw/openclaw.json from the
+  # tracked template if it doesn't exist yet. Once openclaw has run
+  # (onboarding, wizard, config writes), this file is openclaw-owned and
+  # is deliberately left alone on subsequent switches.
+  home.activation.bootstrapOpenclawConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    mkdir -p "$HOME/.openclaw"
+    if [ ! -f "$HOME/.openclaw/openclaw.json" ]; then
+      /usr/bin/install -m 600 "$HOME/.config/openclaw/openclaw.template.json" "$HOME/.openclaw/openclaw.json"
+    fi
+    "$HOME/.local/bin/openclaw-sync-host-ip" || true
+  '';
 
   # ---------------------------------------------------------------
   # Git
@@ -173,6 +209,7 @@
     enable = true;
     initContent = ''
       eval "$(${pkgs.mise}/bin/mise activate zsh)"
+      openclaw-sync-host-ip 2>/dev/null &
     '';
     shellAliases = {
       ll = "ls -la";
@@ -187,9 +224,11 @@
       fish_add_path /nix/var/nix/profiles/default/bin
       fish_add_path $HOME/.nix-profile/bin
       fish_add_path $HOME/.npm-global/bin
+      fish_add_path $HOME/.local/bin
       set -gx DISPLAY :0
       set -gx MOZ_ENABLE_WAYLAND 0
       mise activate fish | source
+      openclaw-sync-host-ip 2>/dev/null &
     '';
     shellAliases = {
       ll = "ls -la";
