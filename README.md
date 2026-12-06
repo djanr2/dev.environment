@@ -106,7 +106,7 @@ winget configure --file windows\entorno.dsc.yaml --accept-configuration-agreemen
 4. Clone this repo and apply:
    ```bash
    git clone https://github.com/djanr2/dev.environment.git ~/dev.environment
-   nix run home-manager/release-24.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
+   nix run home-manager/release-25.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
    ```
 5. Restart WSL to pick up the new PATH and activate fish as the default shell. Run from PowerShell on Windows, then reopen your WSL terminal:
    ```powershell
@@ -114,9 +114,46 @@ winget configure --file windows\entorno.dsc.yaml --accept-configuration-agreemen
    ```
    > **First restart only:** if `home-manager` is still not found after restarting, use `nix run` once more to apply the fish PATH fix:
    > ```bash
-   > nix run home-manager/release-24.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
+   > nix run home-manager/release-25.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
    > ```
    > Then restart WSL again — from that point on `home-manager` will be available normally.
+
+## Setting up SSH on a new machine
+
+`home.nix` runs `ssh-agent` as a systemd user service and sets `AddKeysToAgent yes`. **No keys are stored in this repo**, so on a new machine the agent starts empty. Never commit a private key or add one to `home.nix`.
+
+Complete the WSL steps above first, then:
+
+> If `~/.ssh/config` already exists, Home Manager stops instead of overwriting it. Re-run the `switch` command with `-b backup` to rename the old file, then copy over any host entries you still need into `programs.ssh` in `home.nix`.
+
+1. Generate a new key for this machine:
+   ```bash
+   ssh-keygen -t ed25519
+   ```
+2. Load it into the agent:
+   ```bash
+   ssh-add ~/.ssh/id_ed25519
+   ```
+3. Print the public key and add it on GitHub under **Settings → SSH and GPG keys**:
+   ```bash
+   cat ~/.ssh/id_ed25519.pub
+   ```
+4. Test the connection:
+   ```bash
+   ssh -T git@github.com
+   ```
+5. Switch this repo's remote from HTTPS to SSH:
+   ```bash
+   git -C ~/dev.environment remote set-url origin git@github.com:djanr2/dev.environment.git
+   ```
+6. Optional: keep your user services (including the agent) running when you have no open session:
+   ```bash
+   sudo loginctl enable-linger $USER
+   ```
+
+The agent survives closing terminals, but loaded keys are held in memory: after `wsl --shutdown` or a Windows reboot they are gone. Because of `AddKeysToAgent`, each key is added back the first time you use it (you'll be asked for its passphrase, if it has one).
+
+> The configuration assumes the Linux user is `djanr2`. Create the WSL user with that name on the new machine.
 
 ## Keeping packages up to date
 
