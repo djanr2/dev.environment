@@ -39,7 +39,7 @@ entorno-dev/
 - `pgcli` — interactive client with autocompletion and syntax highlighting
 
 **Version managers**
-- `mise` — Java and Node (defaults: Temurin 21 and Node 22; per-project override via `.mise.toml`)
+- `mise` — Java and Node (defaults: Temurin 21, Node 24 and Python 3.13.7; per-project override via `.mise.toml`)
 - `uv` — Python (version and virtual environment management)
 
 **Local AI and CLI tools**
@@ -90,33 +90,96 @@ winget configure --file windows\entorno.dsc.yaml --accept-configuration-agreemen
 
 ## Applying on WSL (Ubuntu)
 
-1. Install Nix (if not already installed):
-   ```bash
-   sh <(curl -L https://nixos.org/nix/install) --daemon
-   ```
-2. Restart WSL so the Nix daemon is available. Run this from PowerShell on Windows, then reopen your WSL terminal:
-   ```powershell
-   wsl --shutdown
-   ```
-3. Enable flakes (one time only):
-   ```bash
-   mkdir -p ~/.config/nix
-   echo "experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf
-   ```
-4. Clone this repo and apply:
-   ```bash
-   git clone https://github.com/djanr2/dev.environment.git ~/dev.environment
-   nix run home-manager/release-25.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
-   ```
-5. Restart WSL to pick up the new PATH and activate fish as the default shell. Run from PowerShell on Windows, then reopen your WSL terminal:
-   ```powershell
-   wsl --shutdown
-   ```
-   > **First restart only:** if `home-manager` is still not found after restarting, use `nix run` once more to apply the fish PATH fix:
-   > ```bash
-   > nix run home-manager/release-25.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
-   > ```
-   > Then restart WSL again — from that point on `home-manager` will be available normally.
+Each step ends with a **Check**. Don't continue until it gives the expected result.
+
+### 0. Prerequisites
+
+A new Ubuntu install does not include Nix. Install the tools needed to get it:
+
+```bash
+sudo apt update && sudo apt install -y curl git xz-utils
+```
+
+**Check:**
+```bash
+curl --version && git --version && xz --version   # each prints a version
+ps -p 1 -o comm=                                   # systemd
+whoami                                             # djanr2 (must match home.nix)
+```
+
+> If the second command does not print `systemd`, add the two lines `[boot]` and `systemd=true` to `/etc/wsl.conf`, then run `wsl --shutdown` from PowerShell. The multi-user Nix install needs it.
+
+### 1. Install Nix
+
+Skip this step if `nix --version` already works.
+
+```bash
+curl -L https://nixos.org/nix/install | sh -s -- --daemon
+```
+
+### 2. Load Nix into the current shell
+
+The installer does not update the terminal you ran it from. Load Nix by hand this first time (bash or zsh):
+
+```bash
+. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+```
+
+Opening a new terminal does the same. If `nix` still fails, run `wsl --shutdown` from PowerShell and reopen your WSL terminal.
+
+**Check:**
+```bash
+nix --version                    # nix (Nix) <version>
+systemctl is-active nix-daemon.socket   # active
+```
+
+### 3. Enable flakes (one time only)
+
+```bash
+mkdir -p ~/.config/nix
+echo "experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf
+```
+
+**Check:**
+```bash
+nix config show experimental-features   # includes flakes and nix-command
+```
+
+### 4. Clone this repo and apply
+
+```bash
+git clone https://github.com/djanr2/dev.environment.git ~/dev.environment
+nix run home-manager/release-25.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
+```
+
+**Check:** the `switch` command ends without an `error:` line, and:
+
+```bash
+ls -d ~/projects ~/obsidian ~/downloads ~/cloude   # all four are listed
+```
+
+### 5. Restart WSL again
+
+This picks up the new PATH and activates fish as the default shell. Run from PowerShell on Windows, then reopen your WSL terminal:
+
+```powershell
+wsl --shutdown
+```
+
+> **First restart only:** if `home-manager` is still not found after restarting, use `nix run` once more to apply the fish PATH fix:
+> ```bash
+> nix run home-manager/release-25.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
+> ```
+> Then restart WSL again — from that point on `home-manager` will be available normally.
+
+**Check:**
+```bash
+getent passwd $USER | cut -d: -f7          # path ending in /fish
+home-manager --version                     # prints a version
+mise current                               # java, node and python versions
+command -v claude opencode codex openclaw agy   # five paths
+systemctl --user is-active ssh-agent       # active
+```
 
 ## Setting up SSH on a new machine
 
