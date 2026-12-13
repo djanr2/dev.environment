@@ -230,6 +230,14 @@
       mise activate fish | source
       openclaw-sync-host-ip 2>/dev/null &
     '';
+    # Ask for the SSH passphrase once per WSL start, in the first interactive
+    # terminal. ssh-add -l exits 1 when the agent runs but holds no keys.
+    interactiveShellInit = ''
+      ssh-add -l >/dev/null 2>&1
+      if test $status -eq 1; and test -f $HOME/.ssh/id_ed25519
+        ssh-add $HOME/.ssh/id_ed25519
+      end
+    '';
     shellAliases = {
       ll = "ls -la";
       gs = "git status";

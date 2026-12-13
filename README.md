@@ -97,7 +97,7 @@ Each step ends with a **Check**. Don't continue until it gives the expected resu
 A new Ubuntu install does not include Nix. Install the tools needed to get it:
 
 ```bash
-sudo apt update && sudo apt install -y curl git xz-utils
+sudo apt update && sudo apt install -y curl git xz-utils openssh-client
 ```
 
 **Check:**
@@ -108,6 +108,31 @@ whoami                                             # djanr2 (must match home.nix
 ```
 
 > If the second command does not print `systemd`, add the two lines `[boot]` and `systemd=true` to `/etc/wsl.conf`, then run `wsl --shutdown` from PowerShell. The multi-user Nix install needs it.
+
+#### Create an SSH key and add it to GitHub
+
+Do this before installing, so you can clone and push over SSH. Each machine gets its own key. **Never commit a private key or add one to `home.nix`.**
+
+1. Generate the key. Press Enter to accept the default path, then choose a passphrase:
+   ```bash
+   ssh-keygen -t ed25519 -C "djanr2@hotmail.com"
+   ```
+2. Print the **public** key and copy the whole line:
+   ```bash
+   cat ~/.ssh/id_ed25519.pub
+   ```
+   To copy it straight to the Windows clipboard instead:
+   ```bash
+   clip.exe < ~/.ssh/id_ed25519.pub
+   ```
+3. On GitHub, open **Settings → SSH and GPG keys → New SSH key** (<https://github.com/settings/ssh/new>). Give it a title, keep the type **Authentication Key**, paste the line and save.
+
+**Check:**
+```bash
+ssh -T git@github.com   # Hi <your user>! You've successfully authenticated...
+```
+
+The first connection asks you to confirm GitHub's host key. Compare the fingerprint with [GitHub's published ones](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) before answering `yes`.
 
 ### 1. Install Nix
 
@@ -148,7 +173,7 @@ nix config show experimental-features   # includes flakes and nix-command
 ### 4. Clone this repo and apply
 
 ```bash
-git clone https://github.com/djanr2/dev.environment.git ~/dev.environment
+git clone git@github.com:djanr2/dev.environment.git ~/dev.environment
 nix run home-manager/release-25.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
 ```
 
@@ -181,40 +206,25 @@ command -v claude opencode codex openclaw agy   # five paths
 systemctl --user is-active ssh-agent       # active
 ```
 
-## Setting up SSH on a new machine
+## SSH agent and keys
 
-`home.nix` runs `ssh-agent` as a systemd user service and sets `AddKeysToAgent yes`. **No keys are stored in this repo**, so on a new machine the agent starts empty. Never commit a private key or add one to `home.nix`.
+`home.nix` runs `ssh-agent` as a systemd user service and sets `AddKeysToAgent yes`. **No keys are stored in this repo**; create one as described in [the prerequisites](#create-an-ssh-key-and-add-it-to-github).
 
-Complete the WSL steps above first, then:
+The first interactive fish terminal after WSL starts asks for the passphrase of `~/.ssh/id_ed25519` and loads it; later terminals reuse it. Other keys are added the first time you use them. Loaded keys are held in memory, so after `wsl --shutdown` or a Windows reboot you are asked again.
 
 > If `~/.ssh/config` already exists, Home Manager stops instead of overwriting it. Re-run the `switch` command with `-b backup` to rename the old file, then copy over any host entries you still need into `programs.ssh` in `home.nix`.
 
-1. Generate a new key for this machine:
-   ```bash
-   ssh-keygen -t ed25519
-   ```
-2. Load it into the agent:
-   ```bash
-   ssh-add ~/.ssh/id_ed25519
-   ```
-3. Print the public key and add it on GitHub under **Settings → SSH and GPG keys**:
-   ```bash
-   cat ~/.ssh/id_ed25519.pub
-   ```
-4. Test the connection:
-   ```bash
-   ssh -T git@github.com
-   ```
-5. Switch this repo's remote from HTTPS to SSH:
-   ```bash
-   git -C ~/dev.environment remote set-url origin git@github.com:djanr2/dev.environment.git
-   ```
-6. Optional: keep your user services (including the agent) running when you have no open session:
-   ```bash
-   sudo loginctl enable-linger $USER
-   ```
+If you cloned this repo over HTTPS, switch its remote to SSH:
 
-The agent survives closing terminals, but loaded keys are held in memory: after `wsl --shutdown` or a Windows reboot they are gone. Because of `AddKeysToAgent`, each key is added back the first time you use it (you'll be asked for its passphrase, if it has one).
+```bash
+git -C ~/dev.environment remote set-url origin git@github.com:djanr2/dev.environment.git
+```
+
+Optional: keep your user services (including the agent) running when you have no open session:
+
+```bash
+sudo loginctl enable-linger $USER
+```
 
 > The configuration assumes the Linux user is `djanr2`. Create the WSL user with that name on the new machine.
 
