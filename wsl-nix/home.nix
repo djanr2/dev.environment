@@ -107,11 +107,16 @@
   home.sessionPath = [ "$HOME/.npm-global/bin" "$HOME/.local/bin" ];
 
   # ---------------------------------------------------------------
-  # SSH: agente como servicio de usuario (systemd) para que sobreviva
-  # entre terminales. Las llaves NO viven en este repo: cada máquina
+  # SSH: keychain arranca un solo ssh-agent y lo comparte entre
+  # terminales. Pide la passphrase en la primera terminal. No se usa el
+  # servicio systemd porque WSLg puede montar encima de /run/user/<uid>
+  # y ocultar su socket. Las llaves NO viven en este repo: cada máquina
   # genera las suyas en ~/.ssh.
   # ---------------------------------------------------------------
-  services.ssh-agent.enable = true;
+  programs.keychain = {
+    enable = true;
+    keys = [ "id_ed25519" ];
+  };
 
   programs.ssh = {
     enable = true;
@@ -229,14 +234,6 @@
       set -gx MOZ_ENABLE_WAYLAND 0
       mise activate fish | source
       openclaw-sync-host-ip 2>/dev/null &
-    '';
-    # Ask for the SSH passphrase once per WSL start, in the first interactive
-    # terminal. ssh-add -l exits 1 when the agent runs but holds no keys.
-    interactiveShellInit = ''
-      ssh-add -l >/dev/null 2>&1
-      if test $status -eq 1; and test -f $HOME/.ssh/id_ed25519
-        ssh-add $HOME/.ssh/id_ed25519
-      end
     '';
     shellAliases = {
       ll = "ls -la";

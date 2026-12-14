@@ -203,14 +203,14 @@ getent passwd $USER | cut -d: -f7          # path ending in /fish
 home-manager --version                     # prints a version
 mise current                               # java, node and python versions
 command -v claude opencode codex openclaw agy   # five paths
-systemctl --user is-active ssh-agent       # active
+ssh-add -l                                 # lists your key
 ```
 
 ## SSH agent and keys
 
-`home.nix` runs `ssh-agent` as a systemd user service and sets `AddKeysToAgent yes`. **No keys are stored in this repo**; create one as described in [the prerequisites](#create-an-ssh-key-and-add-it-to-github).
+`home.nix` uses `keychain` to run a single `ssh-agent` and sets `AddKeysToAgent yes`. **No keys are stored in this repo**; create one as described in [the prerequisites](#create-an-ssh-key-and-add-it-to-github).
 
-The first interactive fish terminal after WSL starts asks for the passphrase of `~/.ssh/id_ed25519` and loads it; later terminals reuse it. Other keys are added the first time you use them. Loaded keys are held in memory, so after `wsl --shutdown` or a Windows reboot you are asked again.
+The first fish or zsh terminal after WSL starts asks for the passphrase of `~/.ssh/id_ed25519` and loads it; later terminals reuse it. Other keys are added the first time you use them. Loaded keys are held in memory, so after `wsl --shutdown` or a Windows reboot you are asked again.
 
 > If `~/.ssh/config` already exists, Home Manager stops instead of overwriting it. Re-run the `switch` command with `-b backup` to rename the old file, then copy over any host entries you still need into `programs.ssh` in `home.nix`.
 
@@ -220,7 +220,7 @@ If you cloned this repo over HTTPS, switch its remote to SSH:
 git -C ~/dev.environment remote set-url origin git@github.com:djanr2/dev.environment.git
 ```
 
-Optional: keep your user services (including the agent) running when you have no open session:
+Optional: keep your user services running when you have no open session:
 
 ```bash
 sudo loginctl enable-linger $USER
