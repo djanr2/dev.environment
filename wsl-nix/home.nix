@@ -27,6 +27,7 @@
     # --- Control de versiones ---
     git
     home-manager
+    gh                          # GitHub CLI (autenticar con `gh auth login`)
 
     # --- Gestores de versión ---
     mise                      # Java, Node (y otros)

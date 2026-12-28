@@ -38,6 +38,10 @@ entorno-dev/
 - `postgresql_16` — `psql` CLI client
 - `pgcli` — interactive client with autocompletion and syntax highlighting
 
+**Version control**
+- `git` — configured in `home.nix`
+- `gh` — GitHub CLI (sign in once per machine with `gh auth login`)
+
 **Version managers**
 - `mise` — Java and Node (defaults: Temurin 21, Node 24 and Python 3.13.7; per-project override via `.mise.toml`)
 - `uv` — Python (version and virtual environment management)
