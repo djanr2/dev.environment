@@ -47,6 +47,7 @@ entorno-dev/
 - `@anthropic-ai/claude-code` *(npm)* — Claude Code CLI
 - `opencode-ai` *(npm)* — OpenCode CLI
 - `@openai/codex` *(npm)* — Codex CLI
+- `t3` *(npm)* — T3 Code CLI (web GUI for the agents above)
 
 **Notes and documentation**
 - `obsidian` — vault at `~/obsidian` (GUI via WSLg)
@@ -205,6 +206,10 @@ mise current                               # java, node and python versions
 command -v claude opencode codex openclaw agy   # five paths
 ssh-add -l                                 # lists your key
 ```
+
+## Using T3 Code
+
+T3 Code runs entirely inside WSL; no Windows app is needed. Run `t3` from your project directory: it starts the server and opens the web app. The agent CLIs must be signed in (`claude auth login`, `codex login`, `opencode auth login`).
 
 ## SSH agent and keys
 

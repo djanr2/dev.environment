@@ -90,7 +90,8 @@
       @anthropic-ai/claude-code \
       opencode-ai \
       @openai/codex \
-      openclaw
+      openclaw \
+      t3
   '';
 
   # Google Antigravity CLI: instalador oficial (no está en nixpkgs todavía).
