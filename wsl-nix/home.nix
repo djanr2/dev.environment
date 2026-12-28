@@ -94,7 +94,8 @@
       opencode-ai \
       @openai/codex \
       openclaw \
-      t3
+      t3 \
+      @github/copilot
   '';
 
   # T3 Code: cada thread nuevo usa su propio worktree. Se combinan las claves

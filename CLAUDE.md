@@ -41,7 +41,7 @@ Run it from an interactive terminal. The first time on a machine that does not h
 
 ## Architecture
 
-`wsl-nix/flake.nix` pins `nixpkgs/nixos-26.11` and `home-manager` (plus `nixos-unstable`, used only for Starship), and exports one Home Manager configuration named `dev-environment`. `wsl-nix/home.nix` is the single source of truth for everything inside WSL: packages, directory scaffolding, Git config, shell, prompt, terminal multiplexer, SSH (`keychain`), OpenClaw, and activation scripts that install the AI CLI tools (Claude Code, OpenCode, Codex, OpenClaw, T3 Code via npm; Antigravity via its official installer).
+`wsl-nix/flake.nix` pins `nixpkgs/nixos-26.11` and `home-manager` (plus `nixos-unstable`, used only for Starship), and exports one Home Manager configuration named `dev-environment`. `wsl-nix/home.nix` is the single source of truth for everything inside WSL: packages, directory scaffolding, Git config, shell, prompt, terminal multiplexer, SSH (`keychain`), OpenClaw, and activation scripts that install the AI CLI tools (Claude Code, OpenCode, Codex, OpenClaw, T3 Code, Copilot CLI via npm; Antigravity via its official installer).
 
 ## User and identity
 
@@ -61,7 +61,7 @@ nix search nixpkgs <package>
 ## Key notes
 
 - **nixpkgs channel**: pinned to `nixos-26.11` — package names may differ on other channels
-- **AI CLI tools** (Claude Code, OpenCode, Codex, OpenClaw, T3 Code) are installed via npm activation, not as Nix packages, because they aren't stably packaged yet; they land in `~/.npm-global/bin`
+- **AI CLI tools** (Claude Code, OpenCode, Codex, OpenClaw, T3 Code, Copilot CLI) are installed via npm activation, not as Nix packages, because they aren't stably packaged yet; they land in `~/.npm-global/bin`
 - **mise** manages Java (Temurin 21), Node 24 and Python 3.13.7 globally; per-project overrides go in `.mise.toml`
 - **Podman** 6 needs cgroups v2, so WSL must be 2.5.1 or newer. It runs rootless directly in WSL2 — no `podman machine init` needed (that's macOS/Windows only)
 - **`~/cloude/`** is a placeholder mount point for cloud storage (rclone); subdirectories are added manually

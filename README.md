@@ -52,6 +52,7 @@ entorno-dev/
 - `opencode-ai` *(npm)* — OpenCode CLI
 - `@openai/codex` *(npm)* — Codex CLI
 - `t3` *(npm)* — T3 Code CLI (web GUI for the agents above)
+- `@github/copilot` *(npm)* — GitHub Copilot CLI
 
 **Notes and documentation**
 - `obsidian` — vault at `~/obsidian` (GUI via WSLg)
@@ -217,7 +218,7 @@ ssh-add -l                                 # lists your key
 
 ## Using T3 Code
 
-T3 Code runs entirely inside WSL; no Windows app is needed. Run `t3` from your project directory: it starts the server and opens the web app. The agent CLIs must be signed in (`claude auth login`, `codex login`, `opencode auth login`).
+T3 Code runs entirely inside WSL; no Windows app is needed. Run `t3` from your project directory: it starts the server and opens the web app. The agent CLIs must be signed in (`claude auth login`, `codex login`, `opencode auth login`, `copilot login`).
 
 Every new T3 Code thread gets its own git worktree in `~/projects/working.trees/<repo>/<branch>-<hash>` (long branch names are truncated). `home-manager switch` sets this in `~/.t3/userdata/settings.json`, so changing either value in T3's settings lasts only until the next switch.
 
