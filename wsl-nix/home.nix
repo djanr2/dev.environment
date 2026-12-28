@@ -121,7 +121,8 @@
 
   programs.ssh = {
     enable = true;
-    addKeysToAgent = "yes";
+    enableDefaultConfig = false;
+    settings."*".AddKeysToAgent = "yes";
   };
 
   # ---------------------------------------------------------------
@@ -164,20 +165,22 @@
   # ---------------------------------------------------------------
   programs.git = {
     enable = true;
-    userName = "djanr2";
-    userEmail = "djanr2@gmail.com";
-    aliases = {
-      st = "status";
-      co = "checkout";
-      br = "branch";
-      ci = "commit";
-      df = "diff";
-      lg = "log --oneline --graph --decorate";
-      last = "log -1 HEAD";
-      unstage = "restore --staged";
-      amend = "commit --amend --no-edit";
-    };
-    extraConfig = {
+    settings = {
+      user = {
+        name = "djanr2";
+        email = "djanr2@gmail.com";
+      };
+      alias = {
+        st = "status";
+        co = "checkout";
+        br = "branch";
+        ci = "commit";
+        df = "diff";
+        lg = "log --oneline --graph --decorate";
+        last = "log -1 HEAD";
+        unstage = "restore --staged";
+        amend = "commit --amend --no-edit";
+      };
       init.defaultBranch = "main";
       merge.tool = "vscode";
       mergetool."vscode".cmd = "code --wait $MERGED";

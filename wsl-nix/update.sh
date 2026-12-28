@@ -29,7 +29,21 @@ main() {
   dir="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 
   step "Descargando cambios"
+  local before
+  before="$(git -C "$dir" rev-parse HEAD)"
   git -C "$dir" pull --ff-only
+  # Si llegaron cambios, se vuelve a ejecutar con la versión nueva del script
+  if [ "$(git -C "$dir" rev-parse HEAD)" != "$before" ]; then
+    exec "$dir/update.sh" "$@"
+  fi
+
+  # Podman 6 no funciona con cgroups v1
+  if [ "$(stat -fc %T /sys/fs/cgroup)" != cgroup2fs ]; then
+    echo "Este WSL usa cgroups v1 y Podman no funcionaría. No se aplicó nada." >&2
+    echo "En PowerShell ejecuta: wsl --update   y después: wsl --shutdown" >&2
+    echo "Luego vuelve a ejecutar este script." >&2
+    exit 1
+  fi
 
   # Actualizar OpenClaw mientras corre rompe el servicio
   if systemctl --user is-active --quiet "$GATEWAY"; then

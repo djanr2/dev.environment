@@ -101,8 +101,11 @@ A new Ubuntu install does not include Nix. Install the tools needed to get it:
 sudo apt update && sudo apt install -y curl git xz-utils openssh-client
 ```
 
+WSL must be **2.5.1 or newer**: older versions use cgroups v1, which Podman 6 does not support. From PowerShell, run `wsl --update` and then `wsl --shutdown`.
+
 **Check:**
 ```bash
+stat -fc %T /sys/fs/cgroup                        # cgroup2fs
 curl --version && git --version && xz --version   # each prints a version
 ps -p 1 -o comm=                                   # systemd
 whoami                                             # djanr2 (must match home.nix)
@@ -175,7 +178,7 @@ nix config show experimental-features   # includes flakes and nix-command
 
 ```bash
 git clone git@github.com:djanr2/dev.environment.git ~/dev.environment
-nix run home-manager/release-25.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
+nix run home-manager/release-26.11 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
 ```
 
 **Check:** the `switch` command ends without an `error:` line, and:
@@ -194,7 +197,7 @@ wsl --shutdown
 
 > **First restart only:** if `home-manager` is still not found after restarting, use `nix run` once more to apply the fish PATH fix:
 > ```bash
-> nix run home-manager/release-25.05 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
+> nix run home-manager/release-26.11 -- switch --flake ~/dev.environment/wsl-nix#dev-environment
 > ```
 > Then restart WSL again — from that point on `home-manager` will be available normally.
 
