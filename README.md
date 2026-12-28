@@ -236,6 +236,27 @@ sudo loginctl enable-linger $USER
 
 > The configuration assumes the Linux user is `djanr2`. Create the WSL user with that name on the new machine.
 
+## Updating another machine
+
+For a machine that already has the environment applied.
+
+1. **Update WSL first**, from PowerShell. This closes every WSL terminal:
+   ```powershell
+   wsl --shutdown
+   wsl --update
+   ```
+2. Inside WSL, pull the repo and run the update script:
+   ```bash
+   git -C ~/dev.environment pull
+   ~/dev.environment/wsl-nix/update.sh
+   ```
+
+Keep the `git pull` before the script: an older copy of `update.sh` does not check the cgroup version on its first run.
+
+The script stops without applying if WSL still uses cgroups v1, stops the OpenClaw gateway during the switch and starts it again, asks for the `sudo` password if needed, and asks before restarting WSL.
+
+> Pods created before updating WSL can fail with a `cgroup` error. Recreate them from the project directory with `podman-compose down` and `podman-compose up -d`. **Do not add `-v`**: it deletes the volumes, including database data.
+
 ## Keeping packages up to date
 
 Run this to update all Nix inputs (nixpkgs, home-manager) to their latest versions:
