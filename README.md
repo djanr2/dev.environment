@@ -68,6 +68,7 @@ entorno-dev/
 **Directory structure created automatically**
 ```
 ~/projects/    # code
+~/projects/working.trees/  # T3 Code worktrees, one folder per repo
 ~/obsidian/    # Obsidian vault
 ~/downloads/
 ~/cloude/      # mount point for rclone (Google Drive, Dropbox, etc.)
@@ -213,6 +214,8 @@ ssh-add -l                                 # lists your key
 ## Using T3 Code
 
 T3 Code runs entirely inside WSL; no Windows app is needed. Run `t3` from your project directory: it starts the server and opens the web app. The agent CLIs must be signed in (`claude auth login`, `codex login`, `opencode auth login`).
+
+Every new T3 Code thread gets its own git worktree in `~/projects/working.trees/<repo>/<branch>-<hash>` (long branch names are truncated). `home-manager switch` sets this in `~/.t3/userdata/settings.json`, so changing either value in T3's settings lasts only until the next switch.
 
 ## SSH agent and keys
 

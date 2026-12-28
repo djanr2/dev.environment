@@ -58,6 +58,8 @@
   # Estructura de directorios base
   # ---------------------------------------------------------------
   home.file."projects/.keep".text = "";
+  # Worktrees de T3 Code: working.trees/<repo>/<rama>-<hash>
+  home.file."projects/working.trees/.keep".text = "";
   home.file."obsidian/.keep".text = "";
   home.file."downloads/.keep".text = "";
 
@@ -92,6 +94,22 @@
       @openai/codex \
       openclaw \
       t3
+  '';
+
+  # T3 Code: cada thread nuevo usa su propio worktree. Se combinan las claves
+  # con jq porque T3 también escribe en settings.json.
+  home.activation.configureT3Worktrees = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    T3_SETTINGS="$HOME/.t3/userdata/settings.json"
+    mkdir -p "$(dirname "$T3_SETTINGS")"
+    [ -s "$T3_SETTINGS" ] || echo '{}' > "$T3_SETTINGS"
+    if ${pkgs.jq}/bin/jq --arg dir "$HOME/projects/working.trees" \
+      '.worktreesDirectory = $dir | .defaultThreadEnvMode = "worktree"' \
+      "$T3_SETTINGS" > "$T3_SETTINGS.tmp"; then
+      mv "$T3_SETTINGS.tmp" "$T3_SETTINGS"
+    else
+      rm -f "$T3_SETTINGS.tmp"
+      echo "warning: $T3_SETTINGS is not valid JSON; T3 worktree settings not applied" >&2
+    fi
   '';
 
   # Google Antigravity CLI: instalador oficial (no está en nixpkgs todavía).
