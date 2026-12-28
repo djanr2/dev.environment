@@ -1,4 +1,4 @@
-{ pkgs, pkgs-unstable, lib, ... }:
+{ pkgs, lib, ... }:
 {
   home.stateVersion = "24.11";
   home.username = "djanr2";
@@ -273,7 +273,5 @@
 
   programs.starship = {
     enable = true; # prompt, combina bien con la Nerd Font
-    # >= 1.26.0 para mostrar info de Git en repos SHA-256 (25.05 trae 1.23.0)
-    package = pkgs-unstable.starship;
   };
 }

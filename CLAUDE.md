@@ -41,7 +41,7 @@ Run it from an interactive terminal. The first time on a machine that does not h
 
 ## Architecture
 
-`wsl-nix/flake.nix` pins `nixpkgs/nixos-26.11` and `home-manager` (plus `nixos-unstable`, used only for Starship), and exports one Home Manager configuration named `dev-environment`. `wsl-nix/home.nix` is the single source of truth for everything inside WSL: packages, directory scaffolding, Git config, shell, prompt, terminal multiplexer, SSH (`keychain`), OpenClaw, and activation scripts that install the AI CLI tools (Claude Code, OpenCode, Codex, OpenClaw, T3 Code, Copilot CLI via npm; Antigravity via its official installer).
+`wsl-nix/flake.nix` pins `nixpkgs/nixos-26.11` and `home-manager`, and exports one Home Manager configuration named `dev-environment`. `wsl-nix/home.nix` is the single source of truth for everything inside WSL: packages, directory scaffolding, Git config, shell, prompt, terminal multiplexer, SSH (`keychain`), OpenClaw, and activation scripts that install the AI CLI tools (Claude Code, OpenCode, Codex, OpenClaw, T3 Code, Copilot CLI via npm; Antigravity via its official installer).
 
 ## User and identity
 

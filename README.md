@@ -8,7 +8,12 @@ entorno-dev/
 │   └── entorno.dsc.yaml      # Windows-side apps (VS Code, font, browsers)
 ├── wsl-nix/
 │   ├── flake.nix               # Pins nixpkgs + home-manager
-│   └── home.nix                # Full WSL toolchain, dotfiles, directory structure
+│   ├── flake.lock              # Locked versions of both inputs
+│   ├── home.nix                # Full WSL toolchain, dotfiles, directory structure
+│   ├── update.sh               # Updates a machine that already has the environment
+│   ├── openclaw.template.json  # Initial OpenClaw config
+│   └── openclaw-sync-host-ip.sh  # Keeps the Windows host IP current in OpenClaw
+├── CLAUDE.md                 # Guidance for Claude Code
 └── README.md
 ```
 
@@ -51,6 +56,7 @@ entorno-dev/
 - `@anthropic-ai/claude-code` *(npm)* — Claude Code CLI
 - `opencode-ai` *(npm)* — OpenCode CLI
 - `@openai/codex` *(npm)* — Codex CLI
+- `openclaw` *(npm)* — OpenClaw personal agent and gateway
 - `t3` *(npm)* — T3 Code CLI (web GUI for the agents above)
 - `@github/copilot` *(npm)* — GitHub Copilot CLI
 
@@ -212,7 +218,7 @@ wsl --shutdown
 getent passwd $USER | cut -d: -f7          # path ending in /fish
 home-manager --version                     # prints a version
 mise current                               # java, node and python versions
-command -v claude opencode codex openclaw agy   # five paths
+command -v claude opencode codex openclaw t3 copilot agy   # seven paths
 ssh-add -l                                 # lists your key
 ```
 
@@ -282,7 +288,7 @@ home-manager switch --flake ~/dev.environment/wsl-nix#dev-environment
 ## Important notes before applying as-is
 
 - **Verify package names**: nixpkgs renames packages over time (e.g. `nerd-fonts.caskaydia-cove`, `dbeaver-bin`, `sublime4`). Before applying, run `nix search nixpkgs <package>` to confirm the exact name on your nixpkgs revision.
-- **Claude Code, OpenCode, Codex CLI**: installed via npm in the activation step because they aren't stably packaged in nixpkgs yet. If they become available as Nix packages, move them to `home.packages` for better reproducibility.
+- **Claude Code, OpenCode, Codex CLI, OpenClaw, T3 Code, Copilot CLI**: installed via npm in the activation step because they aren't stably packaged in nixpkgs yet. If they become available as Nix packages, move them to `home.packages` for better reproducibility.
 - **Cascadia Code Nerd Font**: install on both sides — Windows Terminal needs it for the Starship prompt and Zellij icons to render correctly.
 - **Podman on WSL**: `podman machine init` does not apply on Linux (that's for macOS/Windows only); on WSL, Podman runs directly, rootless, with no extra VM.
 - **Git mergetool/difftool**: configured to use VS Code (`code --wait`) for both merge and diff, since no dedicated tool is installed.
